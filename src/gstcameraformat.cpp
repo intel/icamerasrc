@@ -129,7 +129,13 @@ create_structure (guint32 fourcc)
     }
     break;
     case V4L2_PIX_FMT_SGRBG8:{
-      structure = gst_structure_new_empty ("video/x-bayer");
+      structure = gst_structure_new ("video/x-bayer",
+           "format", G_TYPE_STRING, "grbg", (void *)NULL);
+    }
+    break;
+    case V4L2_PIX_FMT_SGRBG10:{
+      structure = gst_structure_new ("video/x-bayer",
+           "format", G_TYPE_STRING, "grbg10le", (void *)NULL);
     }
     break;
     case V4L2_PIX_FMT_XRGB32:{
@@ -203,6 +209,11 @@ set_structure_to_caps(vector <cameraSrc_Main_Res_Range> main_res_range, GstCaps 
       if (structure) {
         const gchar *fmt_str = gst_structure_get_string(structure, "format");
         GstVideoFormat fmt = gst_video_format_from_string(fmt_str);
+        // Bayer has no GstVideoFormat/DRM fourcc, so it can't be offered as DMA_DRM
+        if (fmt == GST_VIDEO_FORMAT_UNKNOWN) {
+          gst_structure_free(structure);
+          continue;
+        }
         GValue dma_drm_fmts = G_VALUE_INIT;
         g_value_init(&dma_drm_fmts, GST_TYPE_LIST);
         if (!CameraSrcUtils::_dma_fmt_to_dma_drm_fmts(display_drm, fmt,

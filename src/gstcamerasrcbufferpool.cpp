@@ -821,6 +821,10 @@ gst_camerasrc_set_meta(GstCamerasrcBufferPool *pool, GstBuffer *alloc_buffer)
   GstVideoFormat videoFmt =
       CameraSrcUtils::fourcc_2_gst_fmt(camerasrc->s[stream_id].format);
   if (videoFmt == GST_VIDEO_FORMAT_UNKNOWN) {
+    // Bayer has no GstVideoFormat, so no video meta is attached
+    if (camerasrc->s[stream_id].format == V4L2_PIX_FMT_SGRBG8 ||
+        camerasrc->s[stream_id].format == V4L2_PIX_FMT_SGRBG10)
+      return;
     GST_ERROR("CameraId=%d, StreamId=%d Unknown format.",
       camerasrc->device_id, pool->stream_id);
     return;

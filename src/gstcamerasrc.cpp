@@ -2528,9 +2528,13 @@ gst_camerasrc_get_caps_info (Gstcamerasrc* camerasrc, GstCaps * caps, int stream
     fourcc = CameraSrcUtils::gst_fmt_2_fourcc(gst_fmt);
     if (fourcc == -1)
       return FALSE;
-  } else if (g_str_equal (mimetype, "video/x-bayer"))
-    fourcc = V4L2_PIX_FMT_SGRBG8;
-  else {
+  } else if (g_str_equal (mimetype, "video/x-bayer")) {
+    const gchar *bayer_fmt = gst_structure_get_string (structure, "format");
+    if (bayer_fmt && g_str_equal (bayer_fmt, "grbg10le"))
+      fourcc = V4L2_PIX_FMT_SGRBG10;
+    else
+      fourcc = V4L2_PIX_FMT_SGRBG8;
+  } else {
     GST_ERROR("CameraId=%d, StreamId=%d unsupported type %s",
       camerasrc->device_id, stream_id, mimetype);
     return FALSE;
